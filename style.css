@@ -16,9 +16,11 @@
 :root {
   --accent: #1d5d6c;
   --accent-light: #417482;
-  --panel: white;
-  --panel-2: #ecf5f7;
-  --shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  --panel: #f2f5f6;
+  --panel-2: white;
+  --shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  --color: #081619;
+  --color-gray: #666b6c;
 }
 
 :focus-visible {
@@ -39,16 +41,15 @@ body, html {
   height: 100%;
   font-family: noto-serif, serif;
   overflow: hidden;
+  color: var(--color);
 }
 
 body {
   font-size: 18px;
   background: transparent;
-  background-image: url("steller_background.png");
-  background-size: cover;
-  background-position: center;
   padding-top: 56px;
   overflow-y: auto;
+  scroll-padding-top: 56px;
 }
 
 steller-icon {
@@ -64,9 +65,12 @@ steller-icon {
   -webkit-mask-repeat: no-repeat;
 }
 
+img {
+  display: block;
+}
+
 h1 {
   color: var(--accent);
-  /* font-family: bolby-one-sc, sans-serif; */
   font-size: 1.75em;
 }
 
@@ -98,6 +102,53 @@ header {
   right: 0;
   height: 56px;
   box-shadow: var(--shadow);
+  z-index: 100;
+}
+
+header a {
+  text-decoration: none;
+  position: relative;
+}
+
+header a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 3px;
+  height: 0.15ex; 
+  background: currentColor;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.4s ease;
+}
+
+header a:is(:hover, :focus-visible)::after {
+  clip-path: inset(0 0 0 0);
+}
+
+#main-logo + div + .music-note {
+  display: none;
+}
+
+.music-note {
+  height: 0.75em;
+  width: 0.75em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #4c5a5c;
+  margin: 0 24px;
+}
+
+.music-note > svg {
+  height: inherit;
+  width: inherit;
+}
+
+@media (max-width: 820px) {
+  header a, .music-note {
+    display: none;
+  }
 }
 
 button {
@@ -120,6 +171,7 @@ svg {
 
 #hamburger-button {
   aspect-ratio: 1;
+  margin-left: 24px;
 }
 
 #hamburger {
@@ -134,6 +186,10 @@ svg {
   transition: clip-path 0.2s ease, right 0.2s ease;
   border-top-left-radius: 16px;
   box-shadow: var(--shadow);
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
 #hamburger.open, #hamburger:has(:focus-visible) {
@@ -141,18 +197,18 @@ svg {
   clip-path: inset(0 0 0 -8px);
 }
 
-#hamburger > ul {
+#hamburger > ul, #socials > ul {
   display: flex;
   flex-direction: column;
   gap: 16px;
   list-style: none;
 }
 
-#hamburger > ul > li {
+#hamburger > ul > li, #socials > ul > li {
   position: relative;
 }
 
-#hamburger > ul > li > a {
+#hamburger > ul > li > a , #socials > ul > li > a{
   display: flex;
   align-items: center;
   gap: 8px;
@@ -160,11 +216,11 @@ svg {
   position: relative;
 }
 
-#hamburger > ul > li > a > svg {
+#hamburger > ul > li > a > svg, #socials > ul > li > a > svg {
   transition: transform 0.2s ease;
 }
 
-#hamburger > ul > li > .hamburger-link-overlay {
+#hamburger > ul > li > .hamburger-link-overlay, #socials > ul > li > .hamburger-link-overlay {
   position: absolute;
   inset: 0;
   clip-path: inset(0 100% 0 0);
@@ -172,19 +228,29 @@ svg {
   color: transparent;
   text-decoration: underline;
   text-decoration-color: var(--accent);
+  width: max-content;
 }
 
 .hamburger-link-overlay > svg {
   opacity: 0;
 }
 
-#hamburger > ul > li:is(:hover, :focus-within) > .hamburger-link-overlay {
+#hamburger > ul > li:is(:hover, :focus-within) > .hamburger-link-overlay, #socials > ul > li:is(:hover, :focus-within) > .hamburger-link-overlay {
   clip-path: inset(0 0 0 0);
-  transition: clip-path 1s ease;
 }
 
-#hamburger > ul > li:is(:hover, :focus-within) > a > svg {
+#hamburger > ul > li:is(:hover, :focus-within) > a > svg, #socials > ul > li:is(:hover, :focus-within) > a > svg {
   transform: rotate(calc(-15deg * var(--rotation-modifier)));
+}
+
+#socials {
+  margin-top: 48px;
+}
+
+#socials > ul {
+  flex-direction: row;
+  justify-content: space-around;
+  flex-wrap: wrap;
 }
 
 .separator {
@@ -205,15 +271,39 @@ svg {
 
 section {
   padding: 16px;
-  background: var(--panel-2);
-  margin: 24px;
+  padding-top: 8px;
+  /* margin: 0 24px; */
+  /* border-bottom: 1px solid currentColor; */
+}
+
+section:first-of-type {
+  margin-top: 0;
+  padding-top: 0;
+}
+
+section:last-of-type {
+  /* margin-bottom: 24px; */
 }
 
 /* member bios */
+#member-bios {
+  background-image: url("steller_background.png");
+  background-size: cover;
+  background-position: center;
+  padding: 24px 0;
+  padding-bottom: 36px;
+}
+
+#member-bios > h2 {
+  margin-left: 24px;
+  color: var(--panel-2);
+}
+
 #members {
   display: flex;
   gap: 24px;
   overflow-x: auto;
+  padding: 0 24px;
 }
 
 .bio-wrapper {
@@ -221,7 +311,10 @@ section {
   flex-direction: column;
   gap: 8px;
   width: 300px;
+  padding: 24px;
   flex-shrink: 0;
+  background: var(--panel-2);
+  border-radius: 12px;
 }
 
 .bio-wrapper > img {
@@ -232,6 +325,141 @@ section {
   border: 1px solid currentColor;
 }
 
-.bio-wrapper > p {
+.bio {
   text-align: justify;
+  font-size: 0.875em;
+}
+
+#who-we-are {
+  padding: 0;
+}
+
+#banner {
+  width: calc(100% + 32px);
+  margin: 0;
+}
+
+#about-text-wrapper {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  z-index: 1;
+  padding: 16px;
+  height: 220px;
+  margin: auto;
+  margin-top: -220px;
+  color: var(--panel-2);
+  text-shadow: 0 0 8px rgba(0, 0, 0.5), 0 2px 16px black;
+  max-width: 65ch;
+}
+
+#about-text-wrapper::after {
+  content: "";
+  position: absolute;
+  inset: 0 -50vw;
+  backdrop-filter: blur(20px);
+  z-index: -1;
+  mask-image: linear-gradient(to top, black 50%, transparent);
+}
+
+#about-text {
+  max-width: 65ch;
+  margin: 0 auto;
+  text-align: justify;
+}
+
+#contact {
+  background: var(--accent);
+  color: var(--panel-2);
+  padding-top: 36px;
+  mask-image: linear-gradient(to top, black, black calc(100% - 24px), transparent 100%);
+  margin-top: -24px;
+  padding-bottom: 48px;
+}
+
+#contact a {
+  color: var(--panel-2);
+}
+
+@media (max-width: 964px) {
+  #header-link-who-we-are, #header-link-who-we-are + .music-note {
+    display: none;
+  }
+}
+
+#concerts {
+  background: var(--accent);
+  padding-top: 16px;
+}
+
+.concert-wrapper {
+  padding: 24px;
+  flex-shrink: 0;
+  background: var(--panel-2);
+  border-bottom: 1px solid var(--accent);
+}
+
+.concert-wrapper > div {
+  display: flex;
+  flex-direction: column;
+  max-width: 85ch;
+  margin: auto;
+  gap: 8px;
+}
+
+.main-concert-info {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.concert-info-wrapper {
+  display: flex;
+  gap: 48px;
+}
+
+.concert-info {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.concert-location {
+  text-transform: uppercase;
+  font-size: 0.875em;
+  margin-left: 122px;
+  color: var(--color-gray);
+}
+
+.concert-date {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  align-items: center;
+  width: 74px;
+}
+
+.concert-date > span:first-child {
+  text-transform: uppercase;
+  font-size: 1.17em;
+}
+
+.concert-date > span:nth-child(2) {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.875em;
+  margin-bottom: 8px;
+}
+
+.concert-year {
+  width: 100%;
+}
+
+.date-line {
+  flex-grow: 1;
+  height: 1px;
+  background: currentColor;
 }
