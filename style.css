@@ -377,7 +377,7 @@ section:last-of-type {
   inset: 0;
   backdrop-filter: brightness(50%) blur(1px);
   z-index: -1;
-  mask-image: linear-gradient(to top, black 50%, transparent);
+  mask-image: linear-gradient(to top, black -30%, transparent);
 }
 
 #banner-small {
