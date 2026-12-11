@@ -477,6 +477,7 @@ section:last-of-type {
   flex-shrink: 0;
   align-items: center;
   width: 74px;
+  padding-bottom: 1lh;
 }
 
 .concert-date > span:first-child {
