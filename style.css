@@ -392,6 +392,7 @@ section:last-of-type {
 #concerts {
   background: var(--accent);
   padding-top: 16px;
+  min-height: calc(100vh - 56px);
 }
 
 .concert-wrapper {
