@@ -292,12 +292,33 @@ section:last-of-type {
 
 /* member bios */
 #member-bios {
+  position: relative;
   background-image: url("steller_background.png");
   background-size: cover;
   background-position: center;
   padding: 24px 0;
   padding-bottom: 36px;
 }
+
+/* temporary-- */
+
+#member-bios::after {
+  content: "Member bios coming soon";
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(50px);
+  mask-image: radial-gradient(black, transparent);
+  color: var(--panel-2);
+}
+
+.bio-wrapper {
+  opacity: 0;
+}
+
+/* --temporary */
 
 #member-bios > h2 {
   margin-left: 24px;
@@ -483,18 +504,20 @@ section:last-of-type {
 .concert-date > span:first-child {
   text-transform: uppercase;
   font-size: 1.17em;
-}
-
-.concert-date > span:nth-child(2) {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 0.875em;
-  margin-bottom: 8px;
+  width: 100%;
+  /* display: flex;
+  justify-content: space-between; */
+  white-space: nowrap;
+  text-align: justify;
 }
 
 .concert-year {
   width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.875em;
+  margin: 8px 0;
 }
 
 .date-line {
