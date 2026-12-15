@@ -11,6 +11,7 @@
 @font-face {
   font-family: noto-serif;
   src: url("./noto_serif.ttf");
+  font-weight: 100 900;
 }
 
 :root {
