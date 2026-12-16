@@ -131,6 +131,152 @@ class StellerIcon extends HTMLElement {
 
 customElements.define("steller-icon", StellerIcon)
 
+let grid = document.getElementById("featured-videos")
+
+let normalGridSize = 300, gridSize = normalGridSize, gap = 16
+
+function masonry() {
+  let gridWidth = 2
+
+  console.log("gridSize", innerWidth, gridSize, gridWidth, innerWidth - 32, (normalGridSize * 2) + gap, innerWidth - 32 <= (normalGridSize * 2) + gap)
+  
+  if (innerWidth - 32 < (normalGridSize * 2) + gap * 2) {
+    console.log("TRUEEE")
+    gridSize = Math.floor((innerWidth - 32 - gap) / 2)
+    console.log(gridSize, (gridSize * 2) + gap, innerWidth - 32)
+  } else {
+    gridSize = normalGridSize
+    gridWidth = Math.floor((innerWidth - 32) / (gridSize + gap))
+  }
+
+  let masonryGrid = []
+
+  let row = 0, column = 0
+
+  for (let iframe of grid.querySelectorAll("iframe")) {
+    if (iframe.dataset.placed == "true") continue
+    while (true) {
+      masonryGrid[row] ||= Array(gridWidth).fill(false)
+
+      let placed = false
+      let candidates = []
+
+      if (iframe.classList.contains("instagram-media")) {
+        if (!masonryGrid[row][column]) {
+          masonryGrid[row][column] = iframe
+          masonryGrid[row + 1] ||= Array(gridWidth).fill(false)
+          masonryGrid[row + 1][column] = true
+          placed = true
+        }
+      } else {
+        if (!masonryGrid[row][column] && masonryGrid[row][column + 1] === false) {
+          masonryGrid[row][column] = iframe
+          masonryGrid[row][column + 1] = true
+          placed = true
+        }
+      }
+
+      column++
+      if (column >= gridWidth) {
+        column = 0
+        row++
+      }
+
+      if (placed) break
+    }
+  }
+
+  for (let i = 0; i < masonryGrid.length; i++) {
+    for (let j = 0; j < masonryGrid[i].length; j++) {
+      let elem = masonryGrid[i][j]
+      if (elem && elem != true) {
+        let elemPos = i
+        if (elem.classList.contains("instagram-media")) {
+          while (elemPos != 0 && !masonryGrid[elemPos - 1][j]) {
+            masonryGrid[elemPos - 1][j] = elem
+            masonryGrid[elemPos][j] = true
+            masonryGrid[elemPos + 1][j] = false
+            elemPos--
+          }
+        } else {
+          while (elemPos != 0 && !masonryGrid[elemPos - 1][j] && !masonryGrid[elemPos - 1][j + 1]) {
+            masonryGrid[elemPos - 1][j] = elem
+            masonryGrid[elemPos - 1][j + 1] = true
+            masonryGrid[elemPos][j + 1] = false
+            masonryGrid[elemPos][j] = false
+            elemPos--
+          }
+        }
+      }
+    }
+  }
+
+  for (let i = 0; i < masonryGrid.length; i++) {
+    for (let j = 0; j < masonryGrid[i].length; j++) {
+      let elem = masonryGrid[i][j]
+      if (elem && elem != true) {
+        elem.style.position = "absolute"
+        elem.style.top = (i * (gridSize + gap)) + "px"
+        elem.style.left = (j * (gridSize + gap)) + "px"
+        if (elem.classList.contains("instagram-media")) {
+          elem.style.width = gridSize + "px"
+          elem.style.height = (gridSize * 2) + gap + "px"
+        } else {
+          elem.style.width = (gridSize * 2) + gap + "px"
+          elem.style.height = gridSize + "px"
+        }
+      } else if (!elem) {
+        // let image = document.createElement("img")
+        // image.src = "/logos/full.png"
+        // image.style.width = gridSize + "px"
+        // image.style.height = gridSize + "px"
+        // elem.style.top = (i * (gridSize + gap)) + "px"
+        // elem.style.left = (j * (gridSize + gap)) + "px"
+        // grid.append(image)
+      }
+    }
+  }
+
+  grid.style.height = (masonryGrid.length * (gridSize + gap)) - gap + "px"
+  grid.style.width = (gridWidth * (gridSize + gap)) - gap + "px"
+}
+
+let masonryReady = false
+
+onresize = () => {
+  if (masonryReady) masonry()
+}
+
+function whenInstagramEmbedsReady(callback, timeout = 10000) {
+  let total = document.querySelectorAll("blockquote.instagram-media").length
+  let reported = new Set()
+  let done = false
+
+  let finish = () => {
+    if (done) return
+    done = true
+    window.removeEventListener("message", onMessage)
+    clearTimeout(timer)
+    callback()
+  }
+
+  let onMessage = (e) => {
+    if (!e.origin.includes("instagram.com")) return
+    reported.add(e.source)
+    if (reported.size >= total) finish()
+  }
+
+  window.addEventListener("message", onMessage)
+  let timer = setTimeout(finish, timeout)
+}
+
+whenInstagramEmbedsReady(() => {
+  setTimeout(() => {
+    masonry()
+    masonryReady = true
+  })
+})
+
 // create bios
 
 fetch("/data/bios.txt").then(r => {
@@ -176,7 +322,7 @@ fetch("/data/concerts.txt").then(r => {
       <span class="concert-location">${marked.parse(data[2])}</span>
       <div class="concert-info-wrapper">
         <div class="concert-date">
-          <span>${data[1].split(", ")[0]}</span>
+          <span><span>${data[1].split(", ")[0].split(" ").join("</span><span>")}</span></span>
           <span class="concert-year"><div class="date-line"></div>${data[1].split(", ")[1]}<div class="date-line"></div></span>
           <span>${data[1].split(", ")[2]}</span>
         </div>
@@ -189,6 +335,6 @@ fetch("/data/concerts.txt").then(r => {
       </div>
     </div>
     `
-    document.getElementById("concerts").append(concertWrapper)
+    document.getElementById("concerts")?.append(concertWrapper)
   }
 })
