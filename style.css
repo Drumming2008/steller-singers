@@ -465,6 +465,10 @@ section:last-of-type {
   min-height: calc(100vh - 56px);
 }
 
+#concerts > h2 {
+  color: var(--panel-2);
+}
+
 .concert-wrapper {
   padding: 24px;
   flex-shrink: 0;

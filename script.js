@@ -225,14 +225,6 @@ function masonry() {
           elem.style.width = (gridSize * 2) + gap + "px"
           elem.style.height = gridSize + "px"
         }
-      } else if (!elem) {
-        // let image = document.createElement("img")
-        // image.src = "/logos/full.png"
-        // image.style.width = gridSize + "px"
-        // image.style.height = gridSize + "px"
-        // elem.style.top = (i * (gridSize + gap)) + "px"
-        // elem.style.left = (j * (gridSize + gap)) + "px"
-        // grid.append(image)
       }
     }
   }
@@ -303,6 +295,15 @@ fetch("/data/bios.txt").then(r => {
   }
 })
 
+function hasDatePassed(dateString) {
+  let targetTimestamp = Date.parse(dateString)
+  if (Number.isNaN(targetTimestamp)) {
+    throw new Error(`Invalid date string: "${dateString}"`)
+  }
+
+  return targetTimestamp < Date.now()
+}
+
 fetch("/data/concerts.txt").then(r => {
   if (r.ok) return r.text()
 }).then(text => {
@@ -335,6 +336,10 @@ fetch("/data/concerts.txt").then(r => {
       </div>
     </div>
     `
-    document.getElementById("concerts")?.append(concertWrapper)
+    if (hasDatePassed(data[1])) {
+      document.querySelector("#concerts > .past")?.append(concertWrapper)
+    } else {
+      document.querySelector("#concerts > .present")?.append(concertWrapper)
+    }
   }
 })
